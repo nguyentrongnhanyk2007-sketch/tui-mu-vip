@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vòng Quay Random Tên</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      width: 420px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    textarea {
+      height: 80px;
+      resize: none;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #ff6b6b, #f94d6a);
+      color: white;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #wheel {
+      margin: 20px auto;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      border: 10px solid #444;
+      position: relative;
+      overflow: hidden;
+      transform: rotate(0deg);
+      transition: transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+    }
+
+    .slice {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0% 0%;
+      background: #eee;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+      font-weight: bold;
+      color: #222;
+    }
+
+    #indicator {
+      width: 0; 
+      height: 0; 
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-bottom: 30px solid red;
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #result {
+      margin-top: 15px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #111;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎡 Vòng Quay Random Tên 🎡</h1>
+
+    <textarea id="namesInput" placeholder="Nhập danh sách tên, mỗi tên 1 dòng"></textarea>
+    <input type="text" id="fixedName" placeholder="Tên muốn trúng (tuỳ chọn)">
+    <button id="spinBtn">Quay Vòng</button>
+
+    <div id="wheel">
+      <div id="indicator"></div>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const wheel = document.getElementById("wheel");
+    const spinBtn = document.getElementById("spinBtn");
+    const namesInput = document.getElementById("namesInput");
+    const fixedName = document.getElementById("fixedName");
+    const result = document.getElementById("result");
+
+    let currentRotation = 0;
+
+    function drawWheel(names) {
+      wheel.innerHTML = '<div id="indicator"></div>';
+      const sliceAngle = 360 / names.length;
+
+      names.forEach((name, i) => {
+        const slice = document.createElement("div");
+        slice.className = "slice";
+        slice.style.transform = `rotate(${sliceAngle * i}deg) skewY(${90 - sliceAngle}deg)`;
+        slice.style.background = i % 2 === 0 ? "#ffd166" : "#06d6a0";
+        slice.innerHTML = `<span style="transform: skewY(-${90 - sliceAngle}deg) rotate(-${sliceAngle/2}deg); display:block; width:100px;">${name}</span>`;
+        wheel.appendChild(slice);
+      });
+    }
+
+    spinBtn.addEventListener("click", () => {
+      const names = namesInput.value.split("\n").map(n => n.trim()).filter(n => n.length > 0);
+
+      if (names.length < 2) {
+        result.innerText = "⚠️ Hãy nhập ít nhất 2 tên!";
+        return;
+      }
+
+      drawWheel(names);
+
+      let winner;
+      if (fixedName.value.trim() && names.includes(fixedName.value.trim())) {
+        winner = fixedName.value.trim();
+      } else {
+        winner = names[Math.floor(Math.random() * names.length)];
+      }
+
+      const winnerIndex = names.indexOf(winner);
+      const sliceAngle = 360 / names.length;
+      const stopAngle = 360 - (winnerIndex * sliceAngle + sliceAngle / 2);
+
+      const spins = 5; // số vòng quay
+      const finalRotation = spins * 360 + stopAngle;
+
+      currentRotation += finalRotation;
+      wheel.style.transition = "transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67)";
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        result.innerText = `🎉 Kết quả: ${winner}`;
+      }, 4200);
+    });
+  </script>
+</body>
+</html>
+
